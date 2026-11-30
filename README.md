@@ -18,9 +18,11 @@ If activation is blocked, run this once:
 
 ## Data
 
-BUSI: Al-Dhabyani et al., "Dataset of breast ultrasound images", Data in Brief, 2020. Download it
-from Kaggle, check the licence on the dataset page, and extract it into `data/raw/`. Raw images are
-not committed to this repo.
+BUSI: Al-Dhabyani W, Gomaa M, Khaled H, Fahmy A. Dataset of breast ultrasound images. Data in
+Brief. 2020;28:104863. doi:10.1016/j.dib.2019.104863. Kaggle copy used:
+`aryashah2k/breast-ultrasound-images-dataset`, licence listed there as CC0: Public Domain.
+Extract it into `data/raw/`. Raw images are not committed; check sheets in `reports/figures/`
+show downscaled BUSI images.
 
 ## Phase 1: data audit
 

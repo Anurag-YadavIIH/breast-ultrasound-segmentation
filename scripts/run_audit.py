@@ -563,10 +563,14 @@ def write_report(
         s for s in flagged_align if alignment_labels.get(s, {}).get("misaligned") in {"y", "n"}
     ]
     confirmed = [s for s in reviewed if alignment_labels[s]["misaligned"] == "y"]
+    align_who = Counter(alignment_labels[s].get("labeller") or "unrecorded" for s in reviewed)
     if reviewed:
         align_review = [
             f"- Reviewed by eye: {len(reviewed)} of {len(flagged_align)}; judged misaligned: "
             f"{len(confirmed)}" + (f" ({', '.join(confirmed)})" if confirmed else ""),
+            "- Reviewed by: "
+            + ", ".join(f"{k} ({v})" for k, v in sorted(align_who.items()))
+            + ". Rows marked `?` are left out.",
         ]
     else:
         align_review = [
@@ -580,8 +584,17 @@ def write_report(
         lo, hi = audit.wilson_interval(n_yes, n_lab)
         axilla = [lab for lab in overlay_labels.values() if lab.get("axilla") in {"y", "n"}]
         ax_yes = sum(1 for lab in axilla if lab["axilla"] == "y")
+        who = Counter(lab.get("labeller") or "unrecorded" for lab in overlay_labels.values())
         overlay_validation = [
-            f"Hand labels on a random sample of {n_lab} images (`data/labels/overlay_labels.csv`):",
+            f"Manual labels on a random sample of {n_lab} images "
+            "(`data/labels/overlay_labels.csv`). Labelled by: "
+            + ", ".join(f"{k} ({v})" for k, v in sorted(who.items()))
+            + ". Rows marked `?` are left out.",
+            "",
+            "Definition used: an overlay is burned-in text, calipers or measuring lines, boxes,",
+            "arrows or other graphics. The tiny scanner orientation icon in the top-left corner,",
+            "present in almost every frame, does not count. Axilla means the image is labelled",
+            "as an axilla view.",
             "",
             f"- Images with a burned-in overlay: {n_yes} of {n_lab} "
             f"({100 * n_yes / n_lab:.0f} %, 95 % Wilson CI {100 * lo:.0f} to {100 * hi:.0f} %)",

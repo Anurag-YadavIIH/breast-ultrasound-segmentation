@@ -1,0 +1,61 @@
+sample_id,overlay,axilla,notes,labeller
+benign_4,y,n,,claude-first-pass
+benign_28,n,n,,claude-first-pass
+benign_34,y,n,,claude-first-pass
+benign_41,n,n,,claude-first-pass
+benign_88,n,n,,claude-first-pass
+benign_89,n,n,,claude-first-pass
+benign_97,y,n,,claude-first-pass
+benign_110,n,n,,claude-first-pass
+benign_123,y,n,,claude-first-pass
+benign_164,n,n,,claude-first-pass
+benign_165,n,n,,claude-first-pass
+benign_191,n,n,,claude-first-pass
+benign_208,y,n,,claude-first-pass
+benign_209,y,n,,claude-first-pass
+benign_220,y,n,,claude-first-pass
+benign_225,y,y,LT AXILLA label,claude-first-pass
+benign_254,y,n,,claude-first-pass
+benign_259,y,n,,claude-first-pass
+benign_333,n,n,,claude-first-pass
+benign_343,y,n,number 11 at left edge,claude-first-pass
+benign_344,n,n,,claude-first-pass
+benign_347,n,n,,claude-first-pass
+benign_355,n,n,,claude-first-pass
+benign_359,y,n,,claude-first-pass
+benign_361,y,n,number 11 at left edge,claude-first-pass
+benign_368,n,n,,claude-first-pass
+benign_379,?,n,partial text cut off at bottom edge?,claude-first-pass
+benign_384,n,n,,claude-first-pass
+benign_398,n,n,,claude-first-pass
+benign_402,n,n,,claude-first-pass
+benign_417,n,n,,claude-first-pass
+benign_420,n,n,,claude-first-pass
+malignant_1,n,n,,claude-first-pass
+malignant_15,y,n,,claude-first-pass
+malignant_33,n,n,,claude-first-pass
+malignant_35,n,n,,claude-first-pass
+malignant_53,y,n,,claude-first-pass
+malignant_58,n,n,,claude-first-pass
+malignant_94,n,n,,claude-first-pass
+malignant_100,n,n,,claude-first-pass
+malignant_127,y,n,,claude-first-pass
+malignant_152,n,n,"straight diagonal line at upper left, possible biopsy needle",claude-first-pass
+malignant_163,y,n,LOGIQ E9 scanner text,claude-first-pass
+malignant_168,n,n,,claude-first-pass
+malignant_169,y,n,,claude-first-pass
+malignant_170,n,n,,claude-first-pass
+malignant_173,n,n,"straight diagonal line across lesion, possible biopsy needle",claude-first-pass
+malignant_190,n,n,,claude-first-pass
+malignant_203,n,n,,claude-first-pass
+malignant_208,y,n,partial circle graphic bottom right,claude-first-pass
+normal_3,n,n,,claude-first-pass
+normal_9,n,n,,claude-first-pass
+normal_22,n,n,,claude-first-pass
+normal_35,n,n,,claude-first-pass
+normal_65,n,n,,claude-first-pass
+normal_93,n,n,,claude-first-pass
+normal_104,n,n,,claude-first-pass
+normal_105,n,n,,claude-first-pass
+normal_126,n,n,,claude-first-pass
+normal_130,n,n,,claude-first-pass
