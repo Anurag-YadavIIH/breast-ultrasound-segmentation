@@ -1,10 +1,12 @@
 # CLAUDE.md: instructions for Claude Code on this repo
 
-Current status (2026-11-30): Phase 1 code written and tested on synthetic data (27 tests pass):
-loader (`src/sonoseg/data/busi.py`), audit checks (`audit.py`), grouped folds (`splits.py`),
-`scripts/run_audit.py`, `configs/audit.yaml`. Not yet run on real BUSI, so no real numbers exist.
-Next: run the audit on BUSI (Kaggle or local), review the check sheets, record the exclusion
-decision, then Phase 2. Teaching notes so far: `docs/notes/phase1_bmode_speckle.md`.
+Current status (2026-11-30): Phase 1 audit ran on real BUSI on Kaggle (first run). After
+reviewing its check sheets: pHash threshold raised 6 to 10 (documented as post-hoc in
+configs/audit.yaml), overlay blob rule replaced by a glyph detector, alignment flag renamed to
+"alignment_review". Next: rerun on Kaggle, hand-label the 60-image sample into
+data/labels/overlay_labels.csv, review alignment flags into data/labels/alignment_review.csv,
+rerun, then write exclusion rules and docs/PREREGISTRATION.md, then Phase 2.
+Teaching notes so far: `docs/notes/phase1_bmode_speckle.md`.
 Training runs on Kaggle; every script takes `--data-root`.
 
 Environment: Windows laptop, PowerShell, VS Code, venv in `.venv` (see README for setup). Use

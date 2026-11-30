@@ -1,4 +1,4 @@
-# SonoSeg
+# SonoSeg: Breast Ultrasound Lesion Segmentation
 
 Speckle-aware breast ultrasound segmentation study on BUSI. Work in progress: no results yet.
 
@@ -33,8 +33,8 @@ python scripts/run_audit.py --data-root data/raw
 On Kaggle (add the BUSI dataset as notebook input, and turn on Internet in settings):
 
 ```python
-!git clone https://github.com/Anurag-YadavIIH/sonoseg.git
-%cd sonoseg
+!git clone https://github.com/Anurag-YadavIIH/breast-ultrasound-segmentation.git
+%cd breast-ultrasound-segmentation
 !pip install -q -e .
 !python scripts/run_audit.py --data-root /kaggle/input
 ```
@@ -47,3 +47,14 @@ commit it. Outputs:
 - `reports/audit/folds.csv` and its `.sha256`: the grouped folds every later phase uses
 - `reports/audit/images.csv`, `near_duplicate_pairs.csv`, `leakage.csv`
 - `reports/figures/audit_*.png`: check sheets to review by eye
+- `reports/figures/label_sample_*.png` and `reports/audit/*_template.csv`: hand-labelling sheets
+
+### Hand labels
+
+1. Copy `reports/audit/overlay_labels_template.csv` to `data/labels/overlay_labels.csv`.
+   Looking at `reports/figures/label_sample_*.png`, fill `overlay` (y if any burned-in text,
+   caliper, marker or box) and `axilla` (y if labelled or clearly an axilla view) with y or n.
+2. Copy `reports/audit/alignment_review_template.csv` to `data/labels/alignment_review.csv`.
+   Looking at `reports/figures/audit_alignment_p*.png`, fill `misaligned` with y or n.
+3. Commit, push, rerun the audit. The report then shows precision and recall for the
+   overlay detectors and the reviewed misalignment count.

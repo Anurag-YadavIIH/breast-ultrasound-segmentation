@@ -10,7 +10,13 @@ Writes:
     reports/audit/near_duplicate_pairs.csv
     reports/audit/leakage.csv           naive vs grouped split leakage per seed
     reports/audit/folds.csv (+ .sha256) the grouped folds every later phase must use
+    reports/audit/*_template.csv        blank sheets for hand labelling and review
     reports/figures/audit_*.png         check sheets for visual verification
+    reports/figures/label_sample_*.png  the random sample to label by hand
+
+Hand labels, once filled in and committed under data/labels/, are read on the next run:
+    data/labels/overlay_labels.csv      sample_id, overlay (y/n), axilla (y/n), notes
+    data/labels/alignment_review.csv    sample_id, misaligned (y/n), notes
 """
 
 from __future__ import annotations
@@ -51,6 +57,8 @@ class Row:
     mask_shape_mismatch: bool
     color_frac: float
     bright_blobs: int
+    glyphs: int
+    old_overlay_rule: bool
     align: audit.AlignmentScore
     flags: list[str]
     cluster: int = -1
@@ -75,6 +83,12 @@ def analyse(sample: Sample, cfg: dict[str, Any]) -> tuple[Row, np.ndarray, np.nd
 
     ov = cfg["overlay"]
     overlay = audit.overlay_score(color, ov["chroma_threshold"], ov["bright_threshold"])
+    glyphs = audit.overlay_glyphs(
+        gray, ov["glyph_kernel"], ov["glyph_min_contrast"], ov["glyph_min_level"]
+    )
+    colored = overlay.color_frac > ov["color_frac_flag"]
+    # Why keep the old rule: the hand labels let us show, with numbers, why it was replaced.
+    old_rule = colored or overlay.bright_blobs >= ov["bright_blobs_flag"]
     al = cfg["alignment"]
     align = audit.alignment_score(gray, mask, al["max_shift"], al["step"])
 
@@ -88,14 +102,13 @@ def analyse(sample: Sample, cfg: dict[str, Any]) -> tuple[Row, np.ndarray, np.nd
         flags.append("mask_shape_mismatch")
     if len(sample.mask_paths) > 1:
         flags.append("multi_mask")
-    if (
-        overlay.color_frac > ov["color_frac_flag"]
-        or overlay.bright_blobs >= ov["bright_blobs_flag"]
-    ):
+    if colored or glyphs >= ov["glyphs_flag"]:
         flags.append("overlay_suspected")
     shift = max(abs(align.best_dx), abs(align.best_dy))
     if align.gain >= al["gain_flag"] and shift >= al["min_shift_flag"]:
-        flags.append("misalignment_suspected")
+        # Why "review" and not "suspected": on the first run, the flagged images we looked at
+        # were faint lesions next to stronger tissue edges, not misplaced masks.
+        flags.append("alignment_review")
 
     row = Row(
         sample=sample,
@@ -108,6 +121,8 @@ def analyse(sample: Sample, cfg: dict[str, Any]) -> tuple[Row, np.ndarray, np.nd
         mask_shape_mismatch=mismatch,
         color_frac=overlay.color_frac,
         bright_blobs=overlay.bright_blobs,
+        glyphs=glyphs,
+        old_overlay_rule=old_rule,
         align=align,
         flags=flags,
     )
@@ -181,11 +196,96 @@ def grid_sheet(
     plt.close(fig)
 
 
+def draw_label_sample(
+    rows: list[Row], cfg: dict[str, Any], audit_dir: Path, fig_dir: Path
+) -> list[int]:
+    """Seeded simple random sample for hand labelling, plus sheets showing those images.
+
+    Why simple random and not "flagged images first": only a sample drawn independently of
+    the detectors estimates both how common overlays are and how often a detector misses.
+    Why show the raw colour image with no mask or flag: so the labeller is not biased.
+    """
+    spec = cfg["label_sample"]
+    rng = np.random.default_rng(spec["seed"])
+    n = min(spec["n"], len(rows))
+    idx = sorted(int(k) for k in rng.choice(len(rows), size=n, replace=False))
+    write_csv(
+        audit_dir / "overlay_labels_template.csv",
+        ["sample_id", "overlay", "axilla", "notes"],
+        [[rows[k].sample.sample_id, "", "", ""] for k in idx],
+    )
+    per_page, cols = 20, 4
+    for page, start in enumerate(range(0, n, per_page), 1):
+        chunk = idx[start : start + per_page]
+        n_rows = (len(chunk) + cols - 1) // cols
+        fig, axes = plt.subplots(n_rows, cols, figsize=(16, 4.2 * n_rows), squeeze=False)
+        for ax in axes.flat:
+            ax.axis("off")
+        for ax, k in zip(axes.flat, chunk, strict=False):
+            bgr = read_png(rows[k].sample.image_path, color=True)
+            ax.imshow(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+            ax.set_title(rows[k].sample.sample_id, fontsize=11)
+        fig.tight_layout()
+        fig.savefig(fig_dir / f"label_sample_{page}.png", dpi=90)
+        plt.close(fig)
+    return idx
+
+
+def read_labels(path: Path) -> dict[str, dict[str, str]]:
+    """Hand labels keyed by sample_id. Missing file means "not labelled yet"."""
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8-sig") as handle:  # utf-8-sig: Excel adds a BOM
+        return {
+            row["sample_id"].strip(): {k: (v or "").strip().lower() for k, v in row.items()}
+            for row in csv.DictReader(handle)
+        }
+
+
+def detector_table(
+    rows: list[Row],
+    labels: dict[str, dict[str, str]],
+    sweep: list[int],
+    color_flag: float,
+) -> tuple[int, int, list[str]]:
+    """Compare old and new overlay rules with hand labels. Returns (n, yes, report lines)."""
+    by_id = {r.sample.sample_id: r for r in rows}
+    labelled = [
+        (by_id[sid], lab["overlay"] == "y")
+        for sid, lab in labels.items()
+        if sid in by_id and lab.get("overlay") in {"y", "n"}
+    ]
+    n, yes = len(labelled), sum(1 for _, t in labelled if t)
+    lines = ["| rule | TP | FP | FN | TN | precision | recall |", "|---|---|---|---|---|---|---|"]
+    rules: dict[str, list[bool]] = {
+        "old: coloured or >= 3 saturated blobs": [r.old_overlay_rule for r, _ in labelled],
+        "new: coloured or glyph detector": ["overlay_suspected" in r.flags for r, _ in labelled],
+    }
+    # Why a sweep: the glyph threshold was set before labels existed. Showing every value
+    # makes clear how sensitive the result is, instead of quietly picking the best one.
+    for t in sweep:
+        rules[f"  sweep: coloured or glyphs >= {t}"] = [
+            r.color_frac > color_flag or r.glyphs >= t for r, _ in labelled
+        ]
+    truth = [t for _, t in labelled]
+    for name, pred in rules.items():
+        pairs = list(zip(pred, truth, strict=True))
+        tp = sum(1 for p, t in pairs if p and t)
+        fp = sum(1 for p, t in pairs if p and not t)
+        fn = sum(1 for p, t in pairs if not p and t)
+        tn = sum(1 for p, t in pairs if not p and not t)
+        prec = f"{tp / (tp + fp):.2f}" if tp + fp else "n/a"
+        rec = f"{tp / (tp + fn):.2f}" if tp + fn else "n/a"
+        lines.append(f"| {name} | {tp} | {fp} | {fn} | {tn} | {prec} | {rec} |")
+    return n, yes, lines
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", type=Path, default=REPO / "data" / "raw")
     parser.add_argument("--config", type=Path, default=REPO / "configs" / "audit.yaml")
     parser.add_argument("--out", type=Path, default=REPO / "reports")
+    parser.add_argument("--labels-dir", type=Path, default=REPO / "data" / "labels")
     args = parser.parse_args(argv)
 
     cfg: dict[str, Any] = yaml.safe_load(args.config.read_text(encoding="utf-8"))
@@ -304,6 +404,7 @@ def main(argv: list[str] | None = None) -> None:
             "mask_nonbinary_frac",
             "color_frac",
             "bright_blobs",
+            "glyphs",
             "align_dx",
             "align_dy",
             "align_gain",
@@ -324,6 +425,7 @@ def main(argv: list[str] | None = None) -> None:
                 f"{r.nonbinary_frac:.4f}",
                 f"{r.color_frac:.5f}",
                 r.bright_blobs,
+                r.glyphs,
                 r.align.best_dx,
                 r.align.best_dy,
                 f"{r.align.gain:.3f}",
@@ -371,20 +473,28 @@ def main(argv: list[str] | None = None) -> None:
         images,
         masks,
         fig_dir / "audit_overlays.png",
-        lambda r: f"{r.sample.sample_id} col={r.color_frac:.4f} blobs={r.bright_blobs}",
+        lambda r: f"{r.sample.sample_id} col={r.color_frac:.4f} glyphs={r.glyphs}",
     )
-    al_idx = [k for k, r in enumerate(rows) if "misalignment_suspected" in r.flags]
-    grid_sheet(
-        al_idx[:24],
-        rows,
-        images,
-        masks,
-        fig_dir / "audit_alignment.png",
-        lambda r: (
-            f"{r.sample.sample_id} shift=({r.align.best_dx},{r.align.best_dy}) "
-            f"gain={r.align.gain:.2f}"
-        ),
+    al_idx = [k for k, r in enumerate(rows) if "alignment_review" in r.flags]
+    # Why every page: a reviewer must see all flagged images, not just the first 24.
+    for page, start in enumerate(range(0, len(al_idx), 24), 1):
+        grid_sheet(
+            al_idx[start : start + 24],
+            rows,
+            images,
+            masks,
+            fig_dir / f"audit_alignment_p{page}.png",
+            lambda r: (
+                f"{r.sample.sample_id} shift=({r.align.best_dx},{r.align.best_dy}) "
+                f"gain={r.align.gain:.2f}"
+            ),
+        )
+    write_csv(
+        audit_dir / "alignment_review_template.csv",
+        ["sample_id", "misaligned", "notes"],
+        [[rows[k].sample.sample_id, "", ""] for k in al_idx],
     )
+    sample_idx = draw_label_sample(rows, cfg, audit_dir, fig_dir)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
     for label in sorted(set(labels)):
@@ -421,6 +531,9 @@ def main(argv: list[str] | None = None) -> None:
         naive_leaky,
         grouped_split,
         folds_hash,
+        sample_idx,
+        read_labels(args.labels_dir / "overlay_labels.csv"),
+        read_labels(args.labels_dir / "alignment_review.csv"),
     )
     print(f"Wrote {out / 'data_audit.md'}")
 
@@ -439,8 +552,54 @@ def write_report(
     naive_leaky: list[int],
     grouped_split: int,
     folds_hash: str,
+    sample_idx: list[int],
+    overlay_labels: dict[str, dict[str, str]],
+    alignment_labels: dict[str, dict[str, str]],
 ) -> None:
     n = len(rows)
+    old_rule = sum(r.old_overlay_rule for r in rows)
+    flagged_align = [r.sample.sample_id for r in rows if "alignment_review" in r.flags]
+    reviewed = [
+        s for s in flagged_align if alignment_labels.get(s, {}).get("misaligned") in {"y", "n"}
+    ]
+    confirmed = [s for s in reviewed if alignment_labels[s]["misaligned"] == "y"]
+    if reviewed:
+        align_review = [
+            f"- Reviewed by eye: {len(reviewed)} of {len(flagged_align)}; judged misaligned: "
+            f"{len(confirmed)}" + (f" ({', '.join(confirmed)})" if confirmed else ""),
+        ]
+    else:
+        align_review = [
+            "- Not reviewed yet. Fill in `data/labels/alignment_review.csv` from",
+            "  `reports/audit/alignment_review_template.csv` and rerun.",
+        ]
+    n_lab, n_yes, det_lines = detector_table(
+        rows, overlay_labels, cfg["overlay"]["glyphs_sweep"], cfg["overlay"]["color_frac_flag"]
+    )
+    if n_lab:
+        lo, hi = audit.wilson_interval(n_yes, n_lab)
+        axilla = [lab for lab in overlay_labels.values() if lab.get("axilla") in {"y", "n"}]
+        ax_yes = sum(1 for lab in axilla if lab["axilla"] == "y")
+        overlay_validation = [
+            f"Hand labels on a random sample of {n_lab} images (`data/labels/overlay_labels.csv`):",
+            "",
+            f"- Images with a burned-in overlay: {n_yes} of {n_lab} "
+            f"({100 * n_yes / n_lab:.0f} %, 95 % Wilson CI {100 * lo:.0f} to {100 * hi:.0f} %)",
+        ]
+        if axilla:
+            alo, ahi = audit.wilson_interval(ax_yes, len(axilla))
+            overlay_validation.append(
+                f"- Images showing the axilla, not the breast: {ax_yes} of {len(axilla)} "
+                f"(95 % Wilson CI {100 * alo:.0f} to {100 * ahi:.0f} %)"
+            )
+        overlay_validation += ["", *det_lines, ""]
+    else:
+        overlay_validation = [
+            f"Not validated yet. A random sample of {len(sample_idx)} images is shown in",
+            "`figures/label_sample_*.png`. Label it in `data/labels/overlay_labels.csv` (copy",
+            "`reports/audit/overlay_labels_template.csv`) and rerun to get precision and recall.",
+            "",
+        ]
     by_label = Counter(r.sample.label for r in rows)
     flag_counts: Counter[str] = Counter()
     flag_by_label: dict[str, Counter[str]] = {}
@@ -489,6 +648,11 @@ def write_report(
         "",
         f"Perceptual hash (64-bit pHash), pairs with Hamming distance <= {cfg['phash_threshold']}.",
         "",
+        *(
+            [f"Threshold note: {cfg['phash_threshold_note']}", ""]
+            if cfg.get("phash_threshold_note")
+            else []
+        ),
         f"- Near-duplicate pairs: {len(pairs)}, of which pixel-identical: {exact_pairs}",
         f"- Images in a cluster of 2 or more: {pct(sum(multi))}, in {len(multi)} clusters "
         f"(largest: {max(multi, default=0)} images)",
@@ -537,15 +701,25 @@ def write_report(
         f"{flag_counts['mask_shape_mismatch']}",
         f"- Images whose mask files contain values other than 0 and 255: "
         f"{sum(1 for r in rows if r.nonbinary_frac > 0)}",
-        f"- Misalignment suspected (a border shifted by >= {cfg['alignment']['min_shift_flag']} px "
-        f"has >= {cfg['alignment']['gain_flag']}x the edge strength): "
-        f"{flag_counts['misalignment_suspected']}. Check sheet: `figures/audit_alignment.png`.",
+        "- Flagged for alignment review (a border shifted by >= "
+        f"{cfg['alignment']['min_shift_flag']} px has >= {cfg['alignment']['gain_flag']}x the "
+        f"edge strength): {flag_counts['alignment_review']}. Check sheets: "
+        "`figures/audit_alignment_p*.png`.",
+        *align_review,
+        "",
+        "On the first run, the flagged images we looked at were faint lesions next to stronger",
+        "tissue edges, so this flag has many false positives. Only the reviewed count above",
+        "says anything about real misalignment.",
         "",
         "## 6. Burned-in overlays",
         "",
-        "Flagged as possible overlays (coloured pixels or >= "
-        f"{cfg['overlay']['bright_blobs_flag']} "
-        f"small saturated blobs): {pct(flag_counts['overlay_suspected'])}",
+        "Flagged as possible overlays (coloured pixels, or >= "
+        f"{cfg['overlay']['glyphs_flag']} thin high-contrast marks from the glyph detector): "
+        f"{pct(flag_counts['overlay_suspected'])}",
+        "",
+        f"For comparison, the first-run rule (coloured or >= {cfg['overlay']['bright_blobs_flag']}"
+        f" saturated blobs) flags {pct(old_rule)}. It was replaced because it counted bright",
+        "tissue specks as text.",
         "",
         "| class | flagged |",
         "|---|---|",
@@ -554,9 +728,10 @@ def write_report(
             for lab in labels
         ],
         "",
-        "This heuristic misses grey or dim text, and can flag bright tissue specks. Check sheet:",
+        "Known misses: grey or dim text, and text over bright tissue. Examples:",
         "`figures/audit_overlays.png`.",
         "",
+        *overlay_validation,
         "## 7. Grouped folds",
         "",
         "| fold | " + " | ".join(labels) + " | total |",
@@ -570,11 +745,12 @@ def write_report(
         "",
         "## 8. Open decisions for the pre-registration",
         "",
-        "- Whether to exclude or keep images flagged for overlays, cross-class labels or",
-        "  mask conflicts. Decide and write it in `docs/PREREGISTRATION.md` before training.",
+        "- Whether to exclude or keep images with overlays, cross-class labels, mask",
+        "  conflicts or axilla views. Decide and write it in `docs/PREREGISTRATION.md` before",
+        "  training.",
         "- A published letter (Pawlowska, Karwat and Zolek, PMC10293973) also reports axilla",
-        "  images and biopsy needles in BUSI. This audit does not detect either; they need a",
-        "  manual review.",
+        "  images and biopsy needles in BUSI. Axilla views are estimated from the hand-labelled",
+        "  sample only; needles are not checked.",
         "",
     ]
     path.write_text("\n".join(lines), encoding="utf-8")

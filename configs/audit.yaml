@@ -3,25 +3,45 @@ seed: 20261130          # seed for the grouped folds used by every later phase
 n_folds: 5
 
 # pHash Hamming distance (out of 64 bits) at or below which two images count as near-duplicates.
-# Why 6: chosen before seeing BUSI, as a common starting point for 64-bit pHash. The report shows
-# pair counts at other thresholds, and the check sheet lets us judge it by eye.
-phash_threshold: 6
-threshold_sweep: [0, 2, 4, 6, 8, 10, 12]
+phash_threshold: 10
+phash_threshold_note: >-
+  Changed from 6 to 10 on 2026-11-30 after the first run, so this choice was made after
+  seeing the data. Reason: the check sheet showed pairs at distance 8 that are clearly the
+  same scan (e.g. benign_21 and benign_154), and the all-pairs histogram has a gap between 6
+  and 10. For grouping folds, a looser threshold is the safe direction: it can only merge
+  more images into one fold, never let a copy leak.
+threshold_sweep: [0, 2, 4, 6, 8, 10, 12, 14]
 
 # Seeds for the naive (duplicate-blind) split, to measure how much it leaks on average.
 leakage_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 overlay:
   chroma_threshold: 40    # channel spread above which a pixel counts as coloured
-  bright_threshold: 240   # grey level for "saturated" pixels
+  bright_threshold: 240   # grey level for the old saturated-blob count (kept for comparison)
   color_frac_flag: 0.0005 # flag if more than 0.05 % of pixels are coloured
-  bright_blobs_flag: 3    # flag if 3 or more small saturated blobs
+  bright_blobs_flag: 3    # old rule, reported only to compare against the new one
+  # New glyph detector (see audit.overlay_glyphs). Set on 2026-11-30 after the first run,
+  # before any hand labels existed; the labels then measure how well it works.
+  glyph_kernel: 9
+  glyph_min_contrast: 100
+  glyph_min_level: 200
+  glyphs_flag: 8
+  # Why 8: on downscaled crops of first-run check-sheet images, text images scored 11 to 25
+  # and clean ones 0 to 7. Crops are not full resolution, so the hand labels decide; the
+  # report shows precision and recall at each value below so the choice is not hidden.
+  glyphs_sweep: [3, 5, 8, 12, 20]
 
 alignment:
   max_shift: 12
   step: 3
-  gain_flag: 1.15         # flag if a shifted border has 15 % more edge strength
+  gain_flag: 1.15         # flag for review if a shifted border has 15 % more edge strength
   min_shift_flag: 6       # and the best shift is at least 6 px away
 
 mask_dice_flag: 0.8       # near-duplicate pairs whose masks agree less than this get flagged
 check_sheet_pairs: 40     # pairs shown on the duplicate check sheet
+
+# Random sample for hand labelling. Drawn independently of every detector, so the labels
+# give an unbiased estimate of how common overlays are and how well the detectors work.
+label_sample:
+  n: 60
+  seed: 7

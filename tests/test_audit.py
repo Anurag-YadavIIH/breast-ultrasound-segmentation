@@ -87,3 +87,34 @@ def test_resize_mask_stays_binary() -> None:
     out = audit.resize_mask(mask, (33, 41))
     assert out.shape == (33, 41) and out.dtype == np.bool_
     assert 0.15 < out.mean() < 0.25
+
+
+def test_glyph_detector_counts_text_not_speckle() -> None:
+    import cv2
+
+    from conftest import speckle_image
+
+    rng = np.random.default_rng(3)
+    clean = speckle_image(rng, (300, 400))
+    text = clean.copy()
+    cv2.putText(text, "RIGHT BREAST", (40, 260), cv2.FONT_HERSHEY_SIMPLEX, 0.6, 255, 1)
+    # Why this pair: the speckle image already has saturated grains (clipped at 255),
+    # which is what fooled the old blob count. The glyph detector must ignore them.
+    assert audit.overlay_glyphs(text) >= 3 + audit.overlay_glyphs(clean)
+    assert audit.overlay_glyphs(clean) < 3
+
+
+def test_glyph_detector_ignores_long_bright_lines() -> None:
+    import cv2
+
+    img = np.full((200, 300), 90, np.uint8)
+    cv2.line(img, (10, 100), (290, 110), 255, 2)  # a fascia-like bright line
+    assert audit.overlay_glyphs(img) == 0
+
+
+def test_wilson_interval() -> None:
+    lo, hi = audit.wilson_interval(0, 60)
+    assert lo == 0.0 and 0.0 < hi < 0.1
+    lo, hi = audit.wilson_interval(30, 60)
+    assert lo < 0.5 < hi
+    assert audit.wilson_interval(0, 0) == (0.0, 1.0)

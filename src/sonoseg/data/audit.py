@@ -117,6 +117,72 @@ def overlay_score(
     return OverlayScore(color_frac=color_frac, bright_blobs=blobs)
 
 
+def overlay_glyphs(
+    gray: U8,
+    kernel_size: int = 9,
+    min_contrast: int = 100,
+    min_level: int = 200,
+    min_area: int = 4,
+    max_area: int = 400,
+    max_extent: int = 40,
+    max_half_width: float = 2.5,
+) -> int:
+    """Count small, thin, very bright marks that stand out sharply from their surroundings.
+
+    Why this replaced the plain saturated-blob count: in BUSI, bright tissue specks are
+    common, so counting saturated blobs flagged 81 % of images, mostly wrongly.
+    Burned-in text and calipers differ from tissue in three ways, and we test all three:
+
+    1. Local contrast: a white top-hat (image minus its morphological opening) keeps only
+       bright structures narrower than the kernel, measured against their local
+       background. Text on tissue jumps by 100+ grey levels; a speckle grain sitting on
+       bright tissue rises much less, because the system blur smooths it.
+    2. Thin strokes: font and caliper strokes are 1 to 3 px wide. The distance transform
+       gives each pixel's distance to the nearest background pixel, so a component whose
+       maximum is <= 2.5 px is at most about 5 px wide.
+    3. Small size: a glyph fits in a 40 px box; fascia lines are long and fail this test.
+
+    Known misses: dim or grey text, and text drawn over bright tissue. This is why the
+    detector is checked against hand labels before anyone relies on it.
+    """
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kernel_size, kernel_size))
+    tophat = cv2.morphologyEx(gray, cv2.MORPH_TOPHAT, kernel)
+    candidate = ((tophat >= min_contrast) & (gray >= min_level)).astype(np.uint8)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(candidate, connectivity=8)
+    if count <= 1:
+        return 0
+    dist = cv2.distanceTransform(candidate, cv2.DIST_L2, 3)
+    peak = np.zeros(count, dtype=np.float32)
+    np.maximum.at(
+        peak, np.asarray(labels, dtype=np.intp).ravel(), np.asarray(dist).ravel()
+    )  # widest point of each component
+    area = stats[1:, cv2.CC_STAT_AREA]
+    width = stats[1:, cv2.CC_STAT_WIDTH]
+    height = stats[1:, cv2.CC_STAT_HEIGHT]
+    keep = (
+        (area >= min_area)
+        & (area <= max_area)
+        & (np.maximum(width, height) <= max_extent)
+        & (peak[1:] <= max_half_width)
+    )
+    return int(keep.sum())
+
+
+def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95 % Wilson score interval for a proportion.
+
+    Why Wilson and not p +/- 1.96*SE: with small samples (we label 60 images) the simple
+    interval can go below 0 or above 1, and is too narrow near 0 or 1.
+    """
+    if n == 0:
+        return (0.0, 1.0)
+    p = successes / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return (max(0.0, float(centre - half)), min(1.0, float(centre + half)))
+
+
 # ---------------------------------------------------------------- masks
 
 
