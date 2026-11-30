@@ -1,0 +1,45 @@
+[build-system]
+# Why hatchling now: there is no C++ yet. Phase 6 switches this to scikit-build-core.
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sonoseg"
+version = "0.1.0"
+description = "Speckle-aware breast ultrasound segmentation study on BUSI"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26,<3",
+  "opencv-python-headless>=4.9",
+  "pillow>=10",
+  "imagehash>=4.3",
+  "scikit-learn>=1.4",
+  "matplotlib>=3.8",
+  "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+# Why separate: CI and the audit should not need a multi-GB torch install.
+dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.5", "types-PyYAML"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sonoseg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "scripts", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["imagehash.*", "sklearn.*", "cv2.*", "matplotlib.*"]
+ignore_missing_imports = true

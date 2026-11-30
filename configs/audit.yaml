@@ -1,0 +1,27 @@
+# Phase 1 data audit settings. Every threshold lives here so the report can cite it.
+seed: 20261130          # seed for the grouped folds used by every later phase
+n_folds: 5
+
+# pHash Hamming distance (out of 64 bits) at or below which two images count as near-duplicates.
+# Why 6: chosen before seeing BUSI, as a common starting point for 64-bit pHash. The report shows
+# pair counts at other thresholds, and the check sheet lets us judge it by eye.
+phash_threshold: 6
+threshold_sweep: [0, 2, 4, 6, 8, 10, 12]
+
+# Seeds for the naive (duplicate-blind) split, to measure how much it leaks on average.
+leakage_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+overlay:
+  chroma_threshold: 40    # channel spread above which a pixel counts as coloured
+  bright_threshold: 240   # grey level for "saturated" pixels
+  color_frac_flag: 0.0005 # flag if more than 0.05 % of pixels are coloured
+  bright_blobs_flag: 3    # flag if 3 or more small saturated blobs
+
+alignment:
+  max_shift: 12
+  step: 3
+  gain_flag: 1.15         # flag if a shifted border has 15 % more edge strength
+  min_shift_flag: 6       # and the best shift is at least 6 px away
+
+mask_dice_flag: 0.8       # near-duplicate pairs whose masks agree less than this get flagged
+check_sheet_pairs: 40     # pairs shown on the duplicate check sheet
