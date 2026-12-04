@@ -60,3 +60,15 @@ commit it. Outputs:
    Looking at `reports/figures/audit_alignment_p*.png`, fill `misaligned` with y or n.
 3. Commit, push, rerun the audit. The report then shows precision and recall for the
    overlay detectors and the reviewed misalignment count.
+
+## Phase 2: speckle filters and contrast enhancement
+
+```powershell
+python scripts/run_filters.py --data-root data/raw --workers 4
+```
+
+Applies every filter in `configs/filters.yaml` (median, bilateral, anisotropic diffusion, SRAD,
+non-local means, CLAHE, and CLAHE after each despeckler) to the study images, measures ENL,
+speckle index, CNR and border sharpness, and applies the pre-registered rule that picks the
+two despeckling arms for Phase 3. Outputs: `reports/filters.md`, `reports/filters/*.csv`,
+`reports/figures/filters_*.png`.

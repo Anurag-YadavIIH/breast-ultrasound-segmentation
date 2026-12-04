@@ -1,0 +1,48 @@
+# Phase 2 filter parameters. Fixed on 2026-12-04 BEFORE any image-quality metric was computed
+# on BUSI, as docs/PREREGISTRATION.md section 4 requires. They are common defaults from each
+# method's documentation or paper, not tuned. Changing them after seeing metrics would make the
+# arm selection post-hoc, so any change must be logged in PREREGISTRATION section 10.
+filters:
+  none: {}
+  median:
+    ksize: 5              # 5x5 window: removes grains a few pixels wide, the typical BUSI speckle size
+  bilateral:
+    d: 9                  # neighbourhood diameter in pixels
+    sigma_color: 40.0     # grey levels: differences much larger than this are treated as edges
+    sigma_space: 5.0      # pixels
+  anisotropic:
+    iterations: 10
+    conductance: 1.0      # ITK default range is 0.5 to 2; 1.0 is the middle
+    time_step: 0.125      # ITK stability limit for 2-D
+  srad:
+    iterations: 50
+    lam: 0.5              # Yu and Acton reference code value
+    rho: 0.1666667        # q0 decay rate from the paper (1/6)
+    window: 5
+  nlm:
+    patch_size: 5
+    patch_distance: 6
+    h_factor: 0.8         # scikit-image documentation suggestion
+  clahe:
+    clip_limit: 2.0       # OpenCV's common default
+    tile_grid: 8
+
+# Image-quality metric settings (sonoseg.metrics.image_quality)
+metrics:
+  patch: 32               # side of the homogeneous background patch for ENL and speckle index
+  patch_stride: 8
+  patch_exclude_margin: 20  # px: patches must stay this far from the lesion
+  ring_inner: 5           # CNR background ring: from 5 to 20 px outside the lesion border
+  ring_outer: 20
+  near_band: [1, 3]       # border sharpness: bands 1 to 3 px on each side of the border
+  far_band: [8, 15]       # compared with bands 8 to 15 px on each side
+  min_far_step: 5.0       # skip border sharpness if the far step is under 5 grey levels
+
+# Pre-registered arm selection (PREREGISTRATION section 4)
+selection:
+  edge_keep: 0.9          # drop filters whose mean border sharpness is < 90 % of raw's
+  n_arms: 2
+
+grid:
+  n_images: 4             # images on the comparison figure
+  seed: 3

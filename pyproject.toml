@@ -16,6 +16,8 @@ dependencies = [
   "scikit-learn>=1.4",
   "matplotlib>=3.8",
   "pyyaml>=6",
+  "scikit-image>=0.22",
+  "SimpleITK>=2.3",
 ]
 
 [project.optional-dependencies]
@@ -41,5 +43,5 @@ strict = true
 files = ["src", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["imagehash.*", "sklearn.*", "cv2.*", "matplotlib.*"]
+module = ["imagehash.*", "sklearn.*", "cv2.*", "matplotlib.*", "SimpleITK.*", "skimage.*"]
 ignore_missing_imports = true
