@@ -1,0 +1,31 @@
+# Phase 3 study settings. Every value here comes from docs/PREREGISTRATION.md (sections 4 to 7);
+# the section is noted next to each. Changing any value is a deviation that must be logged in
+# PREREGISTRATION section 10.
+arms: [raw, srad, bilateral, clahe]   # section 4 and the section 10 entry of 2026-12-05
+arm_filters:                          # arm name -> filter name in configs/filters.yaml
+  raw: none
+  srad: srad
+  bilateral: bilateral
+  clahe: clahe
+folds: [0, 1, 2, 3, 4]                # section 5
+seeds: [0, 1, 2]                      # section 5
+
+preprocess:                           # section 6
+  image_size: 256                     # filter at native resolution, pad to square, resize
+
+model:                                # section 6
+  channels: [16, 32, 64, 128, 256]
+  strides: [2, 2, 2, 2]
+  num_res_units: 2
+
+train:                                # section 6
+  epochs: 60
+  batch_size: 8
+  lr: 0.001
+  amp: true                           # mixed precision on GPU only
+  flip_p: 0.5
+  rotate_deg: 10.0
+  scale: [0.9, 1.1]
+
+predict:                              # section 6
+  threshold: 0.5

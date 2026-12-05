@@ -14,3 +14,7 @@ data/raw/*
 # Why: Claude Code session data and personal settings are local, not part of the project.
 .claude/sessions/
 .claude/settings.local.json
+
+# Why: training outputs (caches, predictions) are large; their checksums and results are
+# committed through reports/study/ instead.
+outputs/

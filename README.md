@@ -72,3 +72,24 @@ non-local means, CLAHE, and CLAHE after each despeckler) to the study images, me
 speckle index, CNR and border sharpness, and applies the pre-registered rule that picks the
 two despeckling arms for Phase 3. Outputs: `reports/filters.md`, `reports/filters/*.csv`,
 `reports/figures/filters_*.png`.
+
+## Phase 3: pre-registered segmentation study
+
+Plan: `docs/PREREGISTRATION.md`. Arms: raw, SRAD, bilateral, CLAHE. 5 grouped folds x 3 seeds
+= 60 MONAI U-Net runs. Settings: `configs/study.yaml`.
+
+On Kaggle (GPU T4 x2, Internet on, BUSI attached), one cell:
+
+```python
+!git clone https://github.com/Anurag-YadavIIH/breast-ultrasound-segmentation.git
+%cd breast-ultrasound-segmentation
+!pip install -q -e ".[train]"
+!python scripts/kaggle_phase3.py --data-root /kaggle/input
+```
+
+Outputs: `/kaggle/working/phase3.zip` with every run's results, predictions (bit-packed) and
+checksums, plus `reports/study.md`. Locally, a smoke test on CPU:
+
+```powershell
+python scripts/train_study.py --data-root data/raw --epochs 1 --image-size 64 --folds 0 --seeds 0
+```

@@ -1,11 +1,11 @@
 # CLAUDE.md: instructions for Claude Code on this repo
 
-Current status (2026-12-04): Phase 1 done (labels in data/labels/ still say claude-first-pass
-until Anurag checks them). Pre-registration committed in f7750bd. Phase 2 code written: filters
-in src/sonoseg/filters/, metrics in src/sonoseg/metrics/image_quality.py, scripts/run_filters.py,
-parameters in configs/filters.yaml (must be committed before the first BUSI metrics run). Next:
-run Phase 2 on BUSI, record selected arms in PREREGISTRATION section 10, then Phase 3.
-Teaching notes: docs/notes/. Training runs on Kaggle; every script takes `--data-root`.
+Current status (2026-12-06): Phases 1 and 2 done (Phase 1 labels still claude-first-pass).
+Phase 3 arms fixed in PREREGISTRATION section 10: raw, srad, bilateral, clahe. Phase 3 code
+written (src/sonoseg/train/, metrics/segmentation.py, eval/stats.py, scripts/train_study.py,
+scripts/analyze_study.py, scripts/kaggle_phase3.py), tested on synthetic data only. Next: one
+interactive Kaggle check, then the full 60-run study as a background Kaggle version.
+Teaching notes: docs/notes/. Every script takes `--data-root`.
 
 Environment: Windows laptop, PowerShell, VS Code, venv in `.venv` (see README for setup). Use
 `pathlib` for all paths and keep file names case-correct, since CI runs on Linux. BUSI file names
