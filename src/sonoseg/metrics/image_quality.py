@@ -102,7 +102,16 @@ def speckle_stats(image: U8, corner: tuple[int, int] | None, patch: int) -> tupl
     return enl, float(np.sqrt(var) / mean)
 
 
-def cnr(image: U8, mask: Bool, ring_inner: float = 5.0, ring_outer: float = 20.0) -> float:
+Dist = tuple[F32, F32]
+
+
+def cnr(
+    image: U8,
+    mask: Bool,
+    ring_inner: float = 5.0,
+    ring_outer: float = 20.0,
+    dist: Dist | None = None,
+) -> float:
     """|mean(lesion) - mean(ring)| / sqrt(var(lesion) + var(ring)).
 
     The ring is tissue 5 to 20 px outside the lesion border. Why a gap of 5 px: hand-drawn
@@ -110,7 +119,7 @@ def cnr(image: U8, mask: Bool, ring_inner: float = 5.0, ring_outer: float = 20.0
     """
     if not mask.any():
         return NAN
-    _, outside = distances(mask)
+    _, outside = dist if dist is not None else distances(mask)
     ring = (outside >= ring_inner) & (outside <= ring_outer)
     if ring.sum() < 20:
         return NAN
@@ -126,6 +135,7 @@ def border_sharpness(
     near: tuple[float, float] = (1.0, 3.0),
     far: tuple[float, float] = (8.0, 15.0),
     min_far_step: float = 5.0,
+    dist: Dist | None = None,
 ) -> float:
     """Step across the border measured close to it, divided by the step measured further away.
 
@@ -141,7 +151,7 @@ def border_sharpness(
     """
     if not mask.any():
         return NAN
-    inside, outside = distances(mask)
+    inside, outside = dist if dist is not None else distances(mask)
     img = image.astype(np.float64)
 
     def step(lo: float, hi: float) -> float:
@@ -170,15 +180,27 @@ class QualityConfig:
 
 
 def measure(
-    image: U8, mask: Bool, corner: tuple[int, int] | None, cfg: QualityConfig
+    image: U8,
+    mask: Bool,
+    corner: tuple[int, int] | None,
+    cfg: QualityConfig,
+    dist: Dist | None = None,
 ) -> dict[str, float]:
+    """All metrics for one filtered image.
+
+    Pass dist (from distances(mask)) when measuring many filters on the same mask: the
+    distance maps depend only on the mask, so computing them once per image instead of
+    twice per filter removes most of the metric cost. Results are identical either way.
+    """
+    if dist is None and mask.any():
+        dist = distances(mask)
     enl, si = speckle_stats(image, corner, cfg.patch)
     return {
         "enl": enl,
         "speckle_index": si,
-        "cnr": cnr(image, mask, cfg.ring_inner, cfg.ring_outer),
+        "cnr": cnr(image, mask, cfg.ring_inner, cfg.ring_outer, dist),
         "border_sharpness": border_sharpness(
-            image, mask, cfg.near_band, cfg.far_band, cfg.min_far_step
+            image, mask, cfg.near_band, cfg.far_band, cfg.min_far_step, dist
         ),
     }
 

@@ -10,3 +10,7 @@ dist/
 # Why: BUSI is not ours to redistribute, so raw images never enter git.
 data/raw/*
 !data/raw/.gitkeep
+
+# Why: Claude Code session data and personal settings are local, not part of the project.
+.claude/sessions/
+.claude/settings.local.json

@@ -39,6 +39,7 @@ from sonoseg.filters import DESPECKLERS, chain, get_filter
 from sonoseg.metrics.image_quality import (
     QualityConfig,
     background_patch,
+    distances,
     measure,
     select_arms,
 )
@@ -82,6 +83,7 @@ def process(job: tuple[Sample, dict[str, Any]]) -> list[dict[str, Any]]:
     raw = load_image(sample)
     mask = load_mask(sample, raw.shape)
     corner = background_patch(raw, mask, q.patch, q.patch_stride, q.patch_exclude_margin)
+    dist = distances(mask) if mask.any() else None  # once per image, reused by every filter
     rows = []
     for name, f in pipelines(cfg).items():
         start = time.perf_counter()
@@ -92,7 +94,7 @@ def process(job: tuple[Sample, dict[str, Any]]) -> list[dict[str, Any]]:
                 "sample_id": sample.sample_id,
                 "label": sample.label,
                 "filter": name,
-                **measure(out, mask, corner, q),
+                **measure(out, mask, corner, q, dist),
                 "ms": ms,
                 "patch_y": -1 if corner is None else corner[0],
                 "patch_x": -1 if corner is None else corner[1],
@@ -352,7 +354,10 @@ def write_report(
     lines += [
         "",
         f"Border sharpness was defined for {n_edge} of {n_lesion} lesion images on the raw image.",
-        "Timings are single-threaded wall clock on the machine that ran this script.",
+        f"Timings: wall clock per image while {args.workers} worker process(es) ran in parallel"
+        f" on {platform.system()} {platform.machine()}. Parallel workers compete for CPU and",
+        "memory, so these show relative cost between filters only, not real speed. Phase 5 and",
+        "Phase 6 measure speed properly.",
         "",
         "## Pre-registered arm selection (PREREGISTRATION section 4)",
         "",

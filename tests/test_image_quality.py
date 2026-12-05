@@ -79,3 +79,14 @@ def test_select_arms_rule() -> None:
     assert chosen == ["srad", "bilateral"]
     assert not next(c for c in cands if c.name == "nlm").kept
     assert not next(c for c in cands if c.name == "anisotropic").kept
+
+
+def test_measure_same_with_precomputed_distances() -> None:
+    rng = np.random.default_rng(2)
+    mask = disk()
+    img = np.where(mask, 70, 160).astype(np.uint8)
+    img = np.clip(img + rng.normal(0, 15, img.shape), 0, 255).astype(np.uint8)
+    cfg = iq.QualityConfig()
+    a = iq.measure(img, mask, (0, 0), cfg)
+    b = iq.measure(img, mask, (0, 0), cfg, iq.distances(mask))
+    assert a == b

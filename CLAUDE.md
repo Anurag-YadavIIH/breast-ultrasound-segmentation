@@ -12,6 +12,8 @@ Environment: Windows laptop, PowerShell, VS Code, venv in `.venv` (see README fo
 contain spaces and parentheses, e.g. `benign (1)_mask_1.png`, so quote them. `cv2.imread` can fail on
 non-ASCII Windows paths: decode through `np.fromfile` plus `cv2.imdecode`.
 
+Commits and pull requests: never add Co-Authored-By trailers, "Generated with" lines or any
+other AI attribution. Commit messages contain only the message itself.
 Never commit anything from `data/raw/`. Do not read `~/.kaggle/kaggle.json` or print its contents.
 Before each commit, run `ruff check .`, `mypy` and `pytest -q`.
 

@@ -2,19 +2,19 @@
 
 Speckle-aware breast ultrasound segmentation study on BUSI. Work in progress: no results yet.
 
-## Setup on Windows (PowerShell, Python 3.11)
+## Setup (Windows, Anaconda, Python 3.11)
 
 ```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+conda create -n sonoseg python=3.11 -y
+conda activate sonoseg
 python -m pip install -e ".[dev]"
 ruff check .
 mypy
 pytest -q
 ```
 
-If activation is blocked, run this once:
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+Start each session with `conda activate sonoseg`. Without Anaconda, a plain venv works too:
+`python -m venv .venv`, then `.\.venv\Scripts\Activate.ps1`.
 
 ## Data
 

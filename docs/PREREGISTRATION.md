@@ -134,4 +134,4 @@ Nothing is dropped for one arm only.
 
 | date | change | reason | before or after seeing Phase 3 results |
 |---|---|---|---|
-| (none yet) | | | |
+| 2026-12-05 | Despeckling arms fixed by the section 4 rule: despeckle-1 = srad, despeckle-2 = bilateral. All five candidates passed the edge test (edge ratio 0.922 to 0.999); ranked by CNR gain: srad 0.059, bilateral 0.046, median 0.043, anisotropic 0.015, nlm 0.004 (`reports/filters.md`, config `configs/filters.yaml` committed in the commit "Phase 2: filters, image-quality metrics; parameters fixed before measuring", before any metric was computed). Phase 3 arms: raw, srad, bilateral, clahe. | Applying the pre-registered rule, no judgement involved | Before: no segmentation model trained |
