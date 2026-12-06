@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -64,6 +65,10 @@ def peak_process_mb() -> float:
         for line in status.read_text().splitlines():
             if line.startswith("VmHWM:"):
                 return float(line.split()[1]) / 2**10  # value is in kB
+    # Why the platform check: the resource module does not exist on Windows. mypy reads
+    # sys.platform checks, so it skips this part when type-checking on Windows.
+    if sys.platform == "win32":
+        raise RuntimeError("psutil did not report peak_wset on Windows")
     import resource
 
     return float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) / 2**20

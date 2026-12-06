@@ -1,11 +1,11 @@
 # CLAUDE.md: instructions for Claude Code on this repo
 
-Current status (2026-12-06): Must phases 1, 2, 3, 5 and Should phase 6 done and committed
-(Phase 1 labels still claude-first-pass). Phase 6: C++ SRAD bit-identical to NumPy, median 6.0x
-faster on the laptop (reports/srad_cpp.md). Phase 7 code written (src/sonoseg/beamform/,
-scripts/run_beamforming.py) on SIMULATED data (PICMUS unreachable); next: run on the laptop and
-commit. Then final outputs: reports/REPORT.md, README for three readers, docs/RESUME_FACTS.md,
-10 interview questions. Any further analysis of Phase 3 is post-hoc. Teaching notes: docs/notes/.
+Current status (2026-12-06): phases 1, 2, 3, 5, 6 and 7 done (7 on SIMULATED data, PICMUS
+unreachable). Final outputs written: README.md, reports/REPORT.md, docs/RESUME_FACTS.md,
+docs/INTERVIEW_QUESTIONS.md, docs/REPRODUCING.md, docs/LIMITATIONS.md, docs/MODEL_CARD.md.
+Open: Phase 1 labels in data/labels/ are still claude-first-pass and need the author's review
+(then rerun the audit and update the numbers that depend on them); Phase 4 (Could) not done;
+no LICENSE file. Any further analysis of Phase 3 is post-hoc. Teaching notes: docs/notes/.
 
 Environment: Windows laptop, PowerShell, VS Code, venv in `.venv` (see README for setup). Use
 `pathlib` for all paths and keep file names case-correct, since CI runs on Linux. BUSI file names

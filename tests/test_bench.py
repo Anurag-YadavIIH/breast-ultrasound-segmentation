@@ -2,7 +2,7 @@ import pytest
 
 pytest.importorskip("psutil")
 
-from sonoseg.infer.bench import peak_process_mb, summarise, time_calls  # noqa: E402
+from sonoseg.infer.bench import summarise, time_calls  # noqa: E402
 
 
 def test_time_calls_counts_and_skips_warmup() -> None:
@@ -21,7 +21,18 @@ def test_summarise() -> None:
 
 
 def test_peak_memory_is_positive_and_grows() -> None:
-    before = peak_process_mb()
-    block = bytearray(64 * 2**20)  # 64 MB
-    block[::4096] = b"x" * len(block[::4096])  # touch every page so it is really resident
-    assert peak_process_mb() >= before + 50
+    # Why a fresh process: the function reports a high-water mark, and inside pytest earlier
+    # tests (PyTorch, ONNX) may already have pushed the peak far above what this test allocates.
+    import subprocess
+    import sys
+
+    code = (
+        "from sonoseg.infer.bench import peak_process_mb\n"
+        "before = peak_process_mb()\n"
+        "block = bytearray(256 * 2**20)\n"
+        "block[::4096] = b'x' * len(block[::4096])\n"
+        "print(before, peak_process_mb())\n"
+    )
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    before, after = map(float, out.stdout.split())
+    assert before > 0 and after >= before + 200
