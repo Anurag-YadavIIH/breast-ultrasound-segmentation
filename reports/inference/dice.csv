@@ -1,0 +1,5 @@
+engine,dice_mean,dice_diff_vs_torch_fp32,max_abs_image_diff,pixels_flipped_pct,normal_any_fg
+torch-cpu-fp32,0.65751,0,0,0,0.76923
+ort-cpu-fp32,0.65751,-2.0289e-07,2.6173e-05,9.8444e-06,0.76923
+ort-cpu-int8,0.65355,-0.0039583,0.37393,0.79843,0.80769
+torch-gpu-fp16,0.65755,4.4601e-05,0.0015182,0.0031699,0.76923

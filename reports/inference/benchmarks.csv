@@ -1,0 +1,6 @@
+engine,ms_mean,ms_median,ms_p95,fps_mean,process_peak_mb,gpu_peak_mb,device_name
+torch-gpu-fp32,6.441,5.6743,9.2679,155.26,896.83,15.34,NVIDIA GeForce GTX 1050
+torch-gpu-fp16,9.1647,9.0204,10.229,109.11,968.41,13.556,NVIDIA GeForce GTX 1050
+torch-cpu-fp32,23.277,23.781,27.266,42.961,662.41,,
+ort-cpu-fp32,12.411,12.718,14.945,80.572,90.305,,
+ort-cpu-int8,13.343,13.86,15.831,74.946,94.379,,
