@@ -1,0 +1,38 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796515977.990100     172 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+762 study images; output /kaggle/working/breast-ultrasound-segmentation/outputs/study; smoke=False
+  arm raw: ready in 0 s
+  arm srad: ready in 0 s
+  arm bilateral: ready in 0 s
+  arm clahe: ready in 0 s
+shard 1/2: 30 of 60 runs on cuda
+[1/30] raw fold 1 seed 0: 100 s
+[2/30] raw fold 3 seed 0: 94 s
+[3/30] srad fold 0 seed 0: 94 s
+[4/30] srad fold 2 seed 0: 93 s
+[5/30] srad fold 4 seed 0: 94 s
+[6/30] bilateral fold 1 seed 0: 92 s
+[7/30] bilateral fold 3 seed 0: 93 s
+[8/30] clahe fold 0 seed 0: 91 s
+[9/30] clahe fold 2 seed 0: 92 s
+[10/30] clahe fold 4 seed 0: 94 s
+[11/30] raw fold 1 seed 1: 94 s
+[12/30] raw fold 3 seed 1: 94 s
+[13/30] srad fold 0 seed 1: 93 s
+[14/30] srad fold 2 seed 1: 94 s
+[15/30] srad fold 4 seed 1: 94 s
+[16/30] bilateral fold 1 seed 1: 94 s
+[17/30] bilateral fold 3 seed 1: 94 s
+[18/30] clahe fold 0 seed 1: 94 s
+[19/30] clahe fold 2 seed 1: 94 s
+[20/30] clahe fold 4 seed 1: 94 s
+[21/30] raw fold 1 seed 2: 94 s
+[22/30] raw fold 3 seed 2: 93 s
+[23/30] srad fold 0 seed 2: 94 s
+[24/30] srad fold 2 seed 2: 94 s
+[25/30] srad fold 4 seed 2: 93 s
+[26/30] bilateral fold 1 seed 2: 94 s
+[27/30] bilateral fold 3 seed 2: 95 s
+[28/30] clahe fold 0 seed 2: 94 s
+[29/30] clahe fold 2 seed 2: 94 s
+[30/30] clahe fold 4 seed 2: 96 s

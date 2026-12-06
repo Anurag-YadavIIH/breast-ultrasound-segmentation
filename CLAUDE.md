@@ -1,10 +1,10 @@
 # CLAUDE.md: instructions for Claude Code on this repo
 
-Current status (2026-12-06): Phases 1 and 2 done (Phase 1 labels still claude-first-pass).
-Phase 3 arms fixed in PREREGISTRATION section 10: raw, srad, bilateral, clahe. Phase 3 code
-written (src/sonoseg/train/, metrics/segmentation.py, eval/stats.py, scripts/train_study.py,
-scripts/analyze_study.py, scripts/kaggle_phase3.py), tested on synthetic data only. Next: one
-interactive Kaggle check, then the full 60-run study as a background Kaggle version.
+Current status (2026-12-06): Phases 1, 2 and 3 done (Phase 1 labels still claude-first-pass).
+Phase 3 ran on Kaggle (60 runs, Tesla T4, code commit 2292b79); all runs verified (checksums,
+coverage, config). Result: all three arms "no meaningful change" vs raw (reports/study.md).
+Run folders are in outputs/ (git-ignored); reports/study/runs_manifest.csv holds their checksums.
+Any further analysis is post-hoc and must be labelled so. Next: Phase 5 (ONNX, latency, INT8).
 Teaching notes: docs/notes/. Every script takes `--data-root`.
 
 Environment: Windows laptop, PowerShell, VS Code, venv in `.venv` (see README for setup). Use

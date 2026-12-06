@@ -1,0 +1,4 @@
+arm,mean_diff,ci_lo,ci_hi,p,p_holm,verdict,mde_80
+srad,0.00551665,-0.00040096,0.0120577,0.0793921,0.238176,no meaningful change,0.00952104
+bilateral,0.00305875,-0.00344182,0.00979246,0.363064,0.726127,no meaningful change,0.011196
+clahe,-0.00272684,-0.0130598,0.00751965,0.610739,0.726127,no meaningful change,0.0166338
