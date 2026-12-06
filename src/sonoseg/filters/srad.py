@@ -81,22 +81,64 @@ def srad_step(img: F32, q0_sq: float, lam: float) -> F32:
     return np.asarray(np.maximum(out, EPS), dtype=np.float32)
 
 
+def cpp_available() -> bool:
+    """True if the compiled C++ extension (cpp/srad.cpp) is installed."""
+    try:
+        from sonoseg import _srad_cpp  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
 def srad(
     image: U8,
     iterations: int = 50,
     lam: float = 0.5,
     rho: float = 1.0 / 6.0,
     window: int = 5,
+    backend: str = "numpy",
 ) -> U8:
     """Apply SRAD. lam must be <= 1 for stability (each pixel moves at most lam/4 per
-    neighbour difference, so with c <= 1 the update never overshoots)."""
+    neighbour difference, so with c <= 1 the update never overshoots).
+
+    backend "numpy" (default, used by Phases 2 and 3) or "cpp" (Phase 6, same maths in C++).
+    Both start from the same q0, estimated here in NumPy, so they can be compared directly.
+    """
     check_input(image)
     if not 0 < lam <= 1:
         raise ValueError("lam must be in (0, 1]")
     img = np.maximum(to_float(image), EPS)
     q0 = estimate_q0(img, window)
+    if backend == "cpp":
+        from sonoseg import _srad_cpp
+
+        return to_u8(_srad_cpp.srad_iterations(img, q0, iterations, lam, rho))
+    if backend != "numpy":
+        raise ValueError(f"backend must be 'numpy' or 'cpp', not {backend!r}")
     dt = 0.25 * lam
     for k in range(iterations):
         q0_t = q0 * np.exp(-rho * k * dt)
         img = srad_step(img, float(q0_t * q0_t), lam)
     return to_u8(img)
+
+
+def srad_float(
+    image: U8,
+    backend: str,
+    iterations: int = 50,
+    lam: float = 0.5,
+    rho: float = 1.0 / 6.0,
+    window: int = 5,
+) -> F32:
+    """Like srad() but returns the float32 result before rounding, for exact comparisons."""
+    img = np.maximum(to_float(image), EPS)
+    q0 = estimate_q0(img, window)
+    if backend == "cpp":
+        from sonoseg import _srad_cpp
+
+        return _srad_cpp.srad_iterations(img, q0, iterations, lam, rho)
+    dt = 0.25 * lam
+    for k in range(iterations):
+        q0_t = q0 * np.exp(-rho * k * dt)
+        img = srad_step(img, float(q0_t * q0_t), lam)
+    return img

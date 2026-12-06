@@ -105,3 +105,16 @@ python scripts/benchmark_inference.py --data-root data/raw  # ONNX, INT8, latenc
 
 Outputs: `reports/inference.md` and `reports/inference/*.csv`. CPU results are labelled
 "edge proxy": no real edge device was tested.
+
+## Phase 6: SRAD in C++
+
+`cpp/srad.cpp` (C++17) with a pybind11 binding (`cpp/bindings.cpp`), built by CMake through
+scikit-build-core, so `pip install -e .` compiles it (needs a C++ compiler: MSVC Build Tools
+on Windows, GCC on Linux). Use it with `srad(image, backend="cpp")`.
+
+```powershell
+pytest -q tests/test_srad_cpp.py                 # C++ and NumPy outputs must match
+python scripts/benchmark_srad.py --data-root data/raw
+```
+
+Output: `reports/srad_cpp.md` and `reports/srad_cpp/timings.csv`.

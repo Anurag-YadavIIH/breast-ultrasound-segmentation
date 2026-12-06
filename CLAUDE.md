@@ -1,13 +1,11 @@
 # CLAUDE.md: instructions for Claude Code on this repo
 
-Current status (2026-12-06): Phases 1, 2 and 3 done (Phase 1 labels still claude-first-pass).
-Phase 3 ran on Kaggle (60 runs, Tesla T4, code commit 2292b79); all runs verified (checksums,
-coverage, config). Result: all three arms "no meaningful change" vs raw (reports/study.md).
-Run folders are in outputs/ (git-ignored); reports/study/runs_manifest.csv holds their checksums.
-Any further analysis is post-hoc and must be labelled so. Phase 5 code written
-(scripts/train_export_model.py, scripts/benchmark_inference.py, src/sonoseg/infer/), tested on
-synthetic data only; next: run on the laptop (GTX 1050 + CPU).
-Teaching notes: docs/notes/. Every script takes `--data-root`.
+Current status (2026-12-06): Must phases 1, 2, 3 and 5 done and committed (Phase 1 labels
+still claude-first-pass). Phase 3: all arms "no meaningful change" (reports/study.md). Phase 5:
+reports/inference.md. Phase 6 code written (cpp/, srad(backend="cpp"), scripts/benchmark_srad.py):
+bit-identical to NumPy and about 5x faster on Linux; next: build and benchmark on the laptop
+once MSVC Build Tools are installed. Then Phase 7 (beamforming), then README/REPORT/RESUME_FACTS.
+Any further analysis of Phase 3 is post-hoc. Teaching notes: docs/notes/.
 
 Environment: Windows laptop, PowerShell, VS Code, venv in `.venv` (see README for setup). Use
 `pathlib` for all paths and keep file names case-correct, since CI runs on Linux. BUSI file names
