@@ -9,7 +9,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e ".[dev,train]"
+      - run: pip install -e ".[dev,train,infer]"
       - run: ruff check .
       - run: mypy
       - run: pytest -q

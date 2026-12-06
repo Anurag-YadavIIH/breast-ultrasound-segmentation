@@ -93,3 +93,15 @@ checksums, plus `reports/study.md`. Locally, a smoke test on CPU:
 ```powershell
 python scripts/train_study.py --data-root data/raw --epochs 1 --image-size 64 --folds 0 --seeds 0
 ```
+
+## Phase 5: real-time inference
+
+Settings: `configs/inference.yaml`. Needs `pip install -e ".[train,infer]"`.
+
+```powershell
+python scripts/train_export_model.py --data-root data/raw   # retrain raw fold 0 seed 0, save weights
+python scripts/benchmark_inference.py --data-root data/raw  # ONNX, INT8, latency, Dice, streaming
+```
+
+Outputs: `reports/inference.md` and `reports/inference/*.csv`. CPU results are labelled
+"edge proxy": no real edge device was tested.

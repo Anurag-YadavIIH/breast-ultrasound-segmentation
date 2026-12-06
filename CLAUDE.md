@@ -4,7 +4,9 @@ Current status (2026-12-06): Phases 1, 2 and 3 done (Phase 1 labels still claude
 Phase 3 ran on Kaggle (60 runs, Tesla T4, code commit 2292b79); all runs verified (checksums,
 coverage, config). Result: all three arms "no meaningful change" vs raw (reports/study.md).
 Run folders are in outputs/ (git-ignored); reports/study/runs_manifest.csv holds their checksums.
-Any further analysis is post-hoc and must be labelled so. Next: Phase 5 (ONNX, latency, INT8).
+Any further analysis is post-hoc and must be labelled so. Phase 5 code written
+(scripts/train_export_model.py, scripts/benchmark_inference.py, src/sonoseg/infer/), tested on
+synthetic data only; next: run on the laptop (GTX 1050 + CPU).
 Teaching notes: docs/notes/. Every script takes `--data-root`.
 
 Environment: Windows laptop, PowerShell, VS Code, venv in `.venv` (see README for setup). Use

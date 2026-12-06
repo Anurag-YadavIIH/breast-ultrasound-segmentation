@@ -1,0 +1,19 @@
+# Phase 5 settings: which model to export and how to benchmark it.
+model:
+  arm: raw          # no arm beat raw in Phase 3, and raw needs no filter, so it is the fastest pipeline
+  fold: 0           # trained on folds 1 to 4, evaluated on fold 0 (the same split as the study run)
+  seed: 0
+  path: outputs/model/raw_fold0_seed0.pt
+
+bench:
+  warmup: 20        # discarded runs: memory allocation and kernel selection happen here
+  iterations: 300   # timed runs, batch size 1 (one frame at a time, as on a scanner)
+  ort_threads: 0    # 0 = ONNX Runtime default (one thread per physical core)
+
+quantize:
+  calibration_images: 64   # drawn from the TRAINING folds only, never the test fold
+  seed: 0
+
+stream:
+  filters: [none, srad]    # end-to-end with no filter (the chosen pipeline) and with SRAD for comparison
+  max_frames: 100
