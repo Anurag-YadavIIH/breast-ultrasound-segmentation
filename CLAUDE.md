@@ -1,11 +1,11 @@
 # CLAUDE.md: instructions for Claude Code on this repo
 
-Current status (2026-12-06): Must phases 1, 2, 3 and 5 done and committed (Phase 1 labels
-still claude-first-pass). Phase 3: all arms "no meaningful change" (reports/study.md). Phase 5:
-reports/inference.md. Phase 6 code written (cpp/, srad(backend="cpp"), scripts/benchmark_srad.py):
-bit-identical to NumPy and about 5x faster on Linux; next: build and benchmark on the laptop
-once MSVC Build Tools are installed. Then Phase 7 (beamforming), then README/REPORT/RESUME_FACTS.
-Any further analysis of Phase 3 is post-hoc. Teaching notes: docs/notes/.
+Current status (2026-12-06): Must phases 1, 2, 3, 5 and Should phase 6 done and committed
+(Phase 1 labels still claude-first-pass). Phase 6: C++ SRAD bit-identical to NumPy, median 6.0x
+faster on the laptop (reports/srad_cpp.md). Phase 7 code written (src/sonoseg/beamform/,
+scripts/run_beamforming.py) on SIMULATED data (PICMUS unreachable); next: run on the laptop and
+commit. Then final outputs: reports/REPORT.md, README for three readers, docs/RESUME_FACTS.md,
+10 interview questions. Any further analysis of Phase 3 is post-hoc. Teaching notes: docs/notes/.
 
 Environment: Windows laptop, PowerShell, VS Code, venv in `.venv` (see README for setup). Use
 `pathlib` for all paths and keep file names case-correct, since CI runs on Linux. BUSI file names

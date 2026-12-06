@@ -50,6 +50,7 @@ select = ["E", "F", "I", "UP", "B"]
 "scripts/analyze_study.py" = ["E501"]
 "scripts/benchmark_inference.py" = ["E501"]
 "scripts/benchmark_srad.py" = ["E501"]
+"scripts/run_beamforming.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.11"

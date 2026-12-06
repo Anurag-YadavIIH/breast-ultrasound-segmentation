@@ -118,3 +118,17 @@ python scripts/benchmark_srad.py --data-root data/raw
 ```
 
 Output: `reports/srad_cpp.md` and `reports/srad_cpp/timings.csv`.
+
+## Phase 7: plane-wave beamforming (simulated data)
+
+PICMUS could not be downloaded, so `src/sonoseg/beamform/simulate.py` simulates plane-wave
+channel data (point scatterers, Gaussian-modulated pulse; no attenuation, directivity or noise).
+Delay-and-sum with Hann receive apodization and coherent compounding is in
+`src/sonoseg/beamform/das.py`. Settings: `configs/beamform.yaml`.
+
+```powershell
+python scripts/run_beamforming.py
+```
+
+Output: `reports/beamforming.md` (every table labelled as simulated),
+`reports/beamforming/metrics.csv`, `reports/figures/beamform_*.png`.

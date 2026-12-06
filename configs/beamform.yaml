@@ -1,0 +1,33 @@
+# Phase 7 settings. The channel data is SIMULATED (src/sonoseg/beamform/simulate.py): PICMUS
+# (IEEE IUS 2016) could not be downloaded from this environment. Probe values follow the
+# PICMUS linear array where noted, so the setting is realistic.
+probe:
+  n_elements: 128          # PICMUS: 128
+  pitch_mm: 0.3            # PICMUS: 0.3 mm
+  fc_mhz: 5.0              # centre frequency (PICMUS 5.2)
+  bandwidth: 0.6           # fractional -6 dB bandwidth of the Gaussian pulse
+  fs_mhz: 40.0             # sampling rate: 8 samples per period, so linear interpolation is accurate
+  c: 1540.0                # m/s, the value scanners assume for soft tissue
+
+phantoms:
+  seed: 7
+  resolution:              # isolated point targets, no speckle, for FWHM
+    points_mm: [[0, 10], [0, 20], [0, 30], [0, 40], [-8, 20], [8, 20]]
+  contrast:                # speckle background with anechoic cysts, for CNR
+    x_mm: [-12, 12]
+    z_mm: [5, 45]
+    # Scatterers per mm^2. Set to 50 while validating the simulator, before any angle
+    # comparison: at 15 there were only about 4 scatterers per resolution cell (about 1.1 x
+    # 0.23 mm) and background mean/std was 1.6; at 50 (about 12 per cell) thin depth bands give
+    # 1.8 to 1.9, close to the 1.91 of fully developed (Rayleigh) speckle.
+    density_per_mm2: 50
+    cysts_mm: [[-5, 20, 3], [5, 35, 3]]   # x, z, radius
+
+beamform:
+  angle_max_deg: 16        # PICMUS range: -16 to +16 degrees
+  n_angles: [1, 5, 11, 21] # 1 means a single 0 degree transmit
+  f_number: 1.75           # receive aperture = depth / f_number
+  grid_mm: {x: [-12, 12], z: [5, 45], step: 0.1}
+  fine_step_mm: 0.02       # small fine grid around each point target, for FWHM
+  fine_half_mm: 2.0
+  dynamic_range_db: 60
