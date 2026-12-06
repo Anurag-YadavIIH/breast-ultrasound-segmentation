@@ -18,3 +18,6 @@ CLAUDE.md
 # Why: training outputs (caches, predictions) are large; their checksums and results are
 # committed through reports/study/ instead.
 outputs/
+
+# Why: run logs are temporary; results live in reports/.
+*.log
