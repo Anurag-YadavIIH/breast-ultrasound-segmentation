@@ -12,11 +12,17 @@ REPO = Path(__file__).resolve().parents[1]
 PY = sys.executable
 
 
+def run(cmd: list[str]) -> None:
+    """Run a script; on failure, show its stderr instead of only the exit code."""
+    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert res.returncode == 0, f"{Path(cmd[1]).name} failed:\n{res.stderr[-3000:]}"
+
+
 def test_train_export_and_benchmark(busi_root: Path, tmp_path: Path) -> None:
     for mod in ("torch", "monai", "onnxruntime", "onnxscript", "psutil"):
         pytest.importorskip(mod)
     rep = tmp_path / "rep"
-    subprocess.run(
+    run(
         [
             PY,
             str(REPO / "scripts/run_audit.py"),
@@ -26,17 +32,11 @@ def test_train_export_and_benchmark(busi_root: Path, tmp_path: Path) -> None:
             str(rep),
             "--labels-dir",
             str(tmp_path),
-        ],
-        check=True,
-        capture_output=True,
+        ]
     )
-    subprocess.run(
-        [PY, str(REPO / "scripts/make_study_set.py"), "--audit-dir", str(rep / "audit")],
-        check=True,
-        capture_output=True,
-    )
+    run([PY, str(REPO / "scripts/make_study_set.py"), "--audit-dir", str(rep / "audit")])
     weights = tmp_path / "model" / "raw_fold0_seed0.pt"
-    subprocess.run(
+    run(
         [
             PY,
             str(REPO / "scripts/train_export_model.py"),
@@ -50,9 +50,7 @@ def test_train_export_and_benchmark(busi_root: Path, tmp_path: Path) -> None:
             "32",
             "--out",
             str(weights),
-        ],
-        check=True,
-        capture_output=True,
+        ]
     )
     meta = json.loads(weights.with_suffix(".json").read_text())
     assert meta["smoke_test"] is True and len(meta["weights_sha256"]) == 64
@@ -64,7 +62,7 @@ def test_train_export_and_benchmark(busi_root: Path, tmp_path: Path) -> None:
         .replace("max_frames: 100", "max_frames: 3")
     )
     (tmp_path / "inf.yaml").write_text(cfg)
-    subprocess.run(
+    run(
         [
             PY,
             str(REPO / "scripts/benchmark_inference.py"),
@@ -78,9 +76,7 @@ def test_train_export_and_benchmark(busi_root: Path, tmp_path: Path) -> None:
             str(rep),
             "--iterations",
             "3",
-        ],
-        check=True,
-        capture_output=True,
+        ]
     )
     with (rep / "inference/benchmarks.csv").open() as fh:
         engines = {r["engine"]: r for r in csv.DictReader(fh)}

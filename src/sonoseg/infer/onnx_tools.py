@@ -7,6 +7,8 @@ older TorchScript exporter is deprecated.
 
 from __future__ import annotations
 
+import contextlib
+import io
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -29,14 +31,19 @@ def export_onnx(model: torch.nn.Module, path: Path, size: int) -> None:
     model = model.eval().cpu()
     example = (torch.zeros(1, 1, size, size),)
     batch = torch.export.Dim("batch", min=1, max=64)
-    program = torch.onnx.export(
-        model,
-        example,
-        input_names=["image"],
-        output_names=["logits"],
-        dynamic_shapes={"x": {0: batch}},
-        dynamo=True,
-    )
+    # Why silence stdout: the exporter prints progress lines with emoji. On Windows, when
+    # output goes to a pipe (tests, subprocesses), Python encodes it as cp1252, which has no
+    # emoji, and the print raises UnicodeEncodeError. The progress text is not needed.
+    with contextlib.redirect_stdout(io.StringIO()):
+        program = torch.onnx.export(
+            model,
+            example,
+            input_names=["image"],
+            output_names=["logits"],
+            dynamic_shapes={"x": {0: batch}},
+            dynamo=True,
+            verbose=False,
+        )
     if program is None:
         raise RuntimeError("torch.onnx.export returned no program")
     path.parent.mkdir(parents=True, exist_ok=True)
