@@ -42,5 +42,5 @@ None of these facts depends on the unreviewed audit labels in `data/labels/`.
 
 ## Words to avoid
 
-Do not use the certification or hype words listed in `CLAUDE.md`, and do not claim the work
+Avoid hype and certification claims, and do not claim the work
 improves segmentation: the main finding is that the filters did not.

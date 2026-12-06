@@ -43,7 +43,7 @@ To answer this without bias, the analysis plan was written and committed before 
 
 ### 3.1 Speckle filters and image quality
 
-Six filters were implemented: median, bilateral, Perona-Malik anisotropic diffusion, SRAD, non-local means and CLAHE. Their parameters are standard defaults from each method's documentation, fixed in [`configs/filters.yaml`](../configs/filters.yaml) and committed before any metric was computed. Each filter was evaluated on all 762 study images with:
+Six filters were implemented: median, bilateral, Perona-Malik anisotropic diffusion, SRAD, non-local means and CLAHE. Their parameters are standard defaults from each method's documentation, fixed in [`configs/filters.yaml`](https://github.com/Anurag-YadavIIH/breast-ultrasound-segmentation/blob/main/configs/filters.yaml) and committed before any metric was computed. Each filter was evaluated on all 762 study images with:
 
 - **ENL** (equivalent number of looks): mean² / variance in a homogeneous background patch; higher means smoother.
 - **CNR** (contrast-to-noise ratio): lesion versus a surrounding tissue ring.
@@ -207,4 +207,4 @@ On BUSI, with grouped folds and a pre-registered analysis, neither SRAD, bilater
 
 ## Appendix: reproducibility
 
-Every number in this report is produced by a script in [`scripts/`](../scripts/) from a configuration file in [`configs/`](../configs/), and is copied from the phase reports in this folder. Figures are produced by `scripts/make_report_figures.py` (Figures 1 to 3, 5 to 8 and 10) and `scripts/plot_study.py` (Figure 4); Figure 9 comes from `scripts/run_beamforming.py`. Step-by-step instructions: [`docs/REPRODUCING.md`](../docs/REPRODUCING.md).
+Every number in this report is produced by a script in [`scripts/`](https://github.com/Anurag-YadavIIH/breast-ultrasound-segmentation/tree/main/scripts) from a configuration file in [`configs/`](https://github.com/Anurag-YadavIIH/breast-ultrasound-segmentation/tree/main/configs), and is copied from the phase reports in this folder. Figures are produced by `scripts/make_report_figures.py` (Figures 1 to 3, 5 to 8 and 10) and `scripts/plot_study.py` (Figure 4); Figure 9 comes from `scripts/run_beamforming.py`. Step-by-step instructions: [`docs/REPRODUCING.md`](../docs/REPRODUCING.md).

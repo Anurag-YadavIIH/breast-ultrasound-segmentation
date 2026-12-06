@@ -4,6 +4,12 @@ A pre-registered study of whether classical speckle filtering improves U-Net seg
 
 > **Note:** research code. Not intended for clinical use.
 
+**[Read the full project report](reports/REPORT.md)** · [Reproduce the results](docs/REPRODUCING.md) · [Limitations](docs/LIMITATIONS.md)
+
+![U-Net segmentation examples on held-out BUSI images: ground truth in blue, prediction in orange](reports/figures/report_segmentation_examples.png)
+
+<sub>Ground truth (blue) and U-Net prediction (orange) on held-out images, chosen automatically at the 90th, 50th, 25th and 10th percentiles of Dice rather than hand-picked.</sub>
+
 ## Overview
 
 Ultrasound images contain speckle, a granular interference pattern that classical filters such as SRAD (speckle reducing anisotropic diffusion) are designed to suppress. This project asks whether that preprocessing still helps when a neural network performs the segmentation.
@@ -11,6 +17,8 @@ Ultrasound images contain speckle, a granular interference pattern that classica
 The study uses the public BUSI dataset (780 images). The analysis plan, including exclusion rules, metrics, statistics and the rule for selecting filters, was committed to the repository before any model was trained ([`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md)).
 
 **Main finding:** neither despeckling (SRAD, bilateral filter) nor contrast enhancement (CLAHE) changed segmentation accuracy meaningfully. Across 60 training runs, every 95 % confidence interval for the change in Dice lies inside the pre-registered equivalence band of ±0.02.
+
+![Mean change in Dice for each filter versus raw images, with 95 % confidence intervals inside the ±0.02 band](reports/figures/study_dice_differences.png)
 
 ## Key results
 
@@ -24,6 +32,21 @@ The study uses the public BUSI dataset (780 images). The analysis plan, includin
 | Beamforming (simulated) | Coherent compounding of 21 plane waves narrowed lateral resolution from 1.10 to 0.57 mm and improved anechoic cyst contrast by 8 to 11 dB. | [`reports/beamforming.md`](reports/beamforming.md) |
 
 Brackets show 95 % confidence intervals. The full write-up is in [`reports/REPORT.md`](reports/REPORT.md).
+
+## Visual summary
+
+<table>
+  <tr>
+    <td width="50%"><img src="reports/figures/report_filter_examples.png" alt="The four study arms on one ultrasound image"><br><sub><b>Preprocessing arms.</b> Raw, SRAD, bilateral and CLAHE on one BUSI image.</sub></td>
+    <td width="50%"><img src="reports/figures/report_leakage.png" alt="Near-duplicate leakage in random splits versus grouped folds"><br><sub><b>Data leakage.</b> Random splits put about 37 % of images in test with a near-copy in training; grouped folds put none.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="reports/figures/report_latency.png" alt="Inference latency per engine"><br><sub><b>Inference speed.</b> Latency, throughput and memory per engine on a laptop.</sub></td>
+    <td width="50%"><img src="reports/figures/report_compounding.png" alt="Plane-wave compounding metrics on simulated data"><br><sub><b>Beamforming (simulated).</b> Resolution, side lobes and cyst contrast against the number of compounded angles.</sub></td>
+  </tr>
+</table>
+
+More figures, with full captions, are in the [project report](reports/REPORT.md).
 
 ## Methods
 

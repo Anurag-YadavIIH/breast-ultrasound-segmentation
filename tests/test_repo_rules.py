@@ -1,4 +1,4 @@
-"""Enforces the no em dash rule from CLAUDE.md on every text file in the repo."""
+"""Enforces the project's no em dash rule on every text file in the repo."""
 
 from pathlib import Path
 

@@ -1,0 +1,26 @@
+# GitHub Pages site: serves reports/REPORT.md as a web page (index.html redirects there).
+title: SonoSeg
+description: Speckle filtering before deep learning segmentation of breast ultrasound, a pre-registered study
+theme: jekyll-theme-cayman
+plugins:
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-titles-from-headings
+relative_links:
+  enabled: true
+  collections: false
+# Code and internal notes stay on GitHub only; the site carries the report and its documents.
+exclude:
+  - README.md
+  - pyproject.toml
+  - audit.log
+  - src
+  - tests
+  - cpp
+  - data
+  - configs
+  - scripts
+  - outputs
+  - build
+  - docs/RESUME_FACTS.md
+  - docs/INTERVIEW_QUESTIONS.md
