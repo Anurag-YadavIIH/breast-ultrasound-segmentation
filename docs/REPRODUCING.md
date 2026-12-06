@@ -132,7 +132,20 @@ Config: `configs/beamform.yaml` (simulation seed 7). Needs no dataset. Outputs:
 `reports/beamforming.md`, `reports/beamforming/metrics.csv`,
 `reports/figures/beamform_*.png`. Results were identical on the Windows laptop and on Linux.
 
-## 9. Seeds and determinism
+## 9. Report figures
+
+```powershell
+python scripts/plot_study.py
+python scripts/make_report_figures.py
+```
+
+`plot_study.py` draws the Phase 3 confidence-interval figure. `make_report_figures.py` draws
+the other `reports/figures/report_*.png` figures used in `reports/REPORT.md`, from the CSVs
+in `reports/`. Two of them (filter examples, segmentation examples) also need BUSI in
+`data/raw/` and the Phase 3 runs in `outputs/study/runs/`; with `--csv-only`, or when those
+are missing, they are skipped.
+
+## 10. Seeds and determinism
 
 - Folds: seed 20261130 (`configs/audit.yaml`).
 - Training: seeds 0, 1, 2 (`configs/study.yaml`). GPU training is not bit-for-bit
