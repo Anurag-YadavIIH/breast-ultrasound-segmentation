@@ -4,8 +4,8 @@ Current status (2026-12-06): phases 1, 2, 3, 5, 6 and 7 done (7 on SIMULATED dat
 unreachable). Final outputs written: README.md, reports/REPORT.md, docs/RESUME_FACTS.md,
 docs/INTERVIEW_QUESTIONS.md, docs/REPRODUCING.md, docs/LIMITATIONS.md, docs/MODEL_CARD.md.
 Open: Phase 1 labels in data/labels/ are still claude-first-pass and need the author's review
-(then rerun the audit and update the numbers that depend on them); Phase 4 (Could) not done;
-no LICENSE file. Any further analysis of Phase 3 is post-hoc. Teaching notes: docs/notes/.
+(then rerun the audit and update the numbers that depend on them); Phase 4 (Could) not done.
+Code licence: MIT (LICENSE). Project report with figures: reports/REPORT.md. Any further analysis of Phase 3 is post-hoc. Teaching notes: docs/notes/.
 
 Environment: Windows laptop, PowerShell, VS Code, venv in `.venv` (see README for setup). Use
 `pathlib` for all paths and keep file names case-correct, since CI runs on Linux. BUSI file names

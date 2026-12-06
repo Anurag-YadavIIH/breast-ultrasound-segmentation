@@ -117,6 +117,10 @@ Details: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 - Pawłowska A, Karwat P, Żołek N. Letter to the Editor re: "Dataset of breast ultrasound images". [PMC10293973](https://pmc.ncbi.nlm.nih.gov/articles/PMC10293973/).
 - Yu Y, Acton ST. Speckle reducing anisotropic diffusion. *IEEE Transactions on Image Processing* 2002;11(11):1260-1270.
 
+## License
+
+The code is released under the [MIT License](LICENSE). The BUSI dataset is not included and is subject to its own terms.
+
 ## Author
 
 **Anurag Yadav**: [GitHub](https://github.com/Anurag-YadavIIH) · [LinkedIn](https://www.linkedin.com/in/anurag-yadav-ai)

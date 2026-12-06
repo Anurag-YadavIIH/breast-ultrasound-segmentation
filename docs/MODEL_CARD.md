@@ -72,5 +72,5 @@ benchmarking on public data.
 ## Data and licence
 
 BUSI: Al-Dhabyani W, Gomaa M, Khaled H, Fahmy A. Data in Brief 2020;28:104863,
-doi:10.1016/j.dib.2019.104863. Kaggle copy listed as CC0: Public Domain. The repository has
-no licence file yet.
+doi:10.1016/j.dib.2019.104863. Kaggle copy listed as CC0: Public Domain. The code is released
+under the MIT License (`LICENSE`).

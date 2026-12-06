@@ -80,4 +80,3 @@ precision is uncertain, so that split is only a rough proxy.
 ## Not done
 
 - Phase 4 (robustness to simulated stronger speckle) was optional and is not done.
-- No licence file has been added yet.
