@@ -1,8 +1,6 @@
 # Speckle Filtering Before Deep Learning Segmentation of Breast Ultrasound: A Pre-Registered Study
 
-**Author:** Anurag Yadav
-**Date:** December 2026
-**Repository:** [github.com/Anurag-YadavIIH/breast-ultrasound-segmentation](https://github.com/Anurag-YadavIIH/breast-ultrasound-segmentation)
+**Author:** Anurag Yadav · **Date:** December 2026 · **Code:** [github.com/Anurag-YadavIIH/breast-ultrasound-segmentation](https://github.com/Anurag-YadavIIH/breast-ultrasound-segmentation)
 
 > Research code. Not intended for clinical use.
 

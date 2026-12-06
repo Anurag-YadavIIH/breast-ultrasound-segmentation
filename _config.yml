@@ -1,11 +1,14 @@
 # GitHub Pages site: serves reports/REPORT.md as a web page (index.html redirects there).
 title: SonoSeg
-description: Speckle filtering before deep learning segmentation of breast ultrasound, a pre-registered study
+description: Project report by Anurag Yadav
 theme: jekyll-theme-cayman
 plugins:
   - jekyll-relative-links
   - jekyll-optional-front-matter
   - jekyll-titles-from-headings
+# The report's own heading becomes the page header, so it is not repeated in the body.
+titles_from_headings:
+  strip_title: true
 relative_links:
   enabled: true
   collections: false

@@ -4,7 +4,7 @@ A pre-registered study of whether classical speckle filtering improves U-Net seg
 
 > **Note:** research code. Not intended for clinical use.
 
-**[Read the full project report](reports/REPORT.md)** · [Reproduce the results](docs/REPRODUCING.md) · [Limitations](docs/LIMITATIONS.md)
+**[Read the project report (web page)](https://anurag-yadaviih.github.io/breast-ultrasound-segmentation/)** · [Reproduce the results](docs/REPRODUCING.md) · [Limitations](docs/LIMITATIONS.md)
 
 ![U-Net segmentation examples on held-out BUSI images: ground truth in blue, prediction in orange](reports/figures/report_segmentation_examples.png)
 
